@@ -5,7 +5,7 @@ The Engine uses two engine workers/threads: the main thread, that Ticks all enti
 
 The Engine offers multiple build configurations for debugging / authoring content / public redistribution. It uses an `Entity/Component` architecture for organising gameplay objects, where either can be subclassed. All Entities and Components are spawned and owned at game-time by an active `World`, which can be changed at any time, and any number of `Worlds` can be added to the Engine before running it. Assets are expected to be cooked into a zip archive and will be loaded in-memory at game-time, though non `SHIPPING` builds can directly load assets from the filesystem as well.
 
->*Note: On `DEBUGGING` builds, `EngineConfig` will load `config.gd`, which can be used to experiment with default values that will be used for `SHIPPING` builds*
+>*Note: On `DEBUGGING` builds, `EngineConfig` will load `_config.gd`, which can be used to experiment with default values that will be used for `SHIPPING` builds*
 
 `SFMLAPI` provides wrapper classes for and implementations of SFML libraries, the base `SFPrimitive` drawable class, and all supported `Assets` - `Texture, Sound, Font, Text`. `Music` is streamed directly from the filesystem, thus has no `Asset` derived class for it.
 
