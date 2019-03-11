@@ -1,8 +1,11 @@
 ## Engine
+**LittleEngine** uses a simple Job System with a locking queue for executing tasks asynchronously. `JobManager` supports `Game` and `Engine` workers, where the latter are expected to be persistent throughout the session. 
 
-**LittleEngine** uses two core threads: the main thread, that Ticks all entities at a fixed time slice, and a render thread, that runs at the display's refresh rate (via VSYNC) and interpolates between render states to draw entities on screen. Depending on CPU availability, there will be a file logging thread as well, and a number of job workers for gameplay code to delegate tasks to. As an example, asynchronous loading of assets is performed entirely via the job system.
+The Engine uses two engine workers/threads: the main thread, that Ticks all entities at a fixed time slice, and a render thread, that runs at the display's refresh rate (via VSYNC) and interpolates between render states to draw entities on screen. Depending on CPU availability, there will be a file logging thread as well, and a number of job workers for gameplay code to delegate tasks to. As an example, asynchronous loading of assets is performed entirely via the job system.
 
 The Engine offers multiple build configurations for debugging / authoring content / public redistribution. It uses an `Entity/Component` architecture for organising gameplay objects, where either can be subclassed. All Entities and Components are spawned and owned at game-time by an active `World`, which can be changed at any time, and any number of `Worlds` can be added to the Engine before running it. Assets are expected to be cooked into a zip archive and will be loaded in-memory at game-time, though non `SHIPPING` builds can directly load assets from the filesystem as well.
+
+>*Note: On `DEBUGGING` builds, `EngineConfig` will load `config.gd`, which can be used to experiment with default values that will be used for `SHIPPING` builds*
 
 `SFMLAPI` provides wrapper classes for and implementations of SFML libraries, the base `SFPrimitive` drawable class, and all supported `Assets` - `Texture, Sound, Font, Text`. `Music` is streamed directly from the filesystem, thus has no `Asset` derived class for it.
 
