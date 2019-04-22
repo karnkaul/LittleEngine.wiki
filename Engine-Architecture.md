@@ -11,6 +11,16 @@ The Engine offers multiple build configurations for debugging / authoring conten
 
 ![SFMLAPI-LittleEngine](https://i.imgur.com/NJPZXlp.png)
 
+### Engine Flow
+At a high level, LittleEngine runs two "main" threads - the core game/event loop (`LittleEngine/Engine/EngineLoop`) and the render loop (`LittleEngine/Rendering/AsyncRenderLoop`). The game loop ticks at a fixed time slice, set in `EngineConfig`, and although the default behaviour is to launch a render thread, that can be disabled via `EngineConfig` too - note that the game's frame-rate will be exactly equal to its tick rate in that case. `SFPrimitive` is a monolithic class responsible for all low-level drawing, and it keeps two copies of `SFRenderState`, one for the game to modify, and the other as the cache that the renderer uses to interpolate and draw it. `RenderFactory` is the owner and creator of all `SFPrimitive`s and is available globally through `Services`. Once all game `Tick`s have been integrated, `FinishFrame` begins: `RenderFactory` locks the main buffer, destroys any stale primitives, and copies their game states to their render states. 
+
+>*Note: In order to avoid having to lock the primitive collection during game time, `RenderFactory` maintains a `standby` buffer which is moved into the main buffer during `FinishFrame`*
+
+![Engine Flow](https://i.imgur.com/8xbZIWr.png)
+
+Just like a double buffer approach, the main buffer remains inaccessible to both the game and render threads during `FinishFrame`. However, based on tests, swapping states for 3000 `SFPrimitives` in isolation takes <5ms, so the overhead is trivial compared to other operations, in fact is orders of magnitude faster than copying an entire `SFPrimitive` into a typical double buffer; therefore this hybrid architecture. 
+
+![Game / Render lock exchanges](https://i.imgur.com/wTNTnp5.png)
 ## Gameplay
 
 A `World` is capable of spawning new `Entities` and its subclasses, as well as new `Components` and subclasses, attached to existing `Entities`. The Engine will call `World::Tick(Time dt)` at a fixed time slice, set in `EngineConfig`. `World` will then call `Entity::Tick()` and `Component::Tick()` on all active objects.
