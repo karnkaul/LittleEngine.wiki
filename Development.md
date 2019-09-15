@@ -1,6 +1,11 @@
 ## Building LittleEngine
 
-`LittleEngine` uses some [external libraries](External-Dependencies), which are all bundled together as a standalone CMake project in `Source/ThirdParty/CMakeLists.txt`, which builds all its outputs to where `LittleEngine` (`Source/CMakeLists.txt`) will expect them to be. Thus, for first-time builds, the workflow is to first set up and build `ThirdParty`, and then build `LittleEngine`. Subsequent builds only need a regeneration of the `LittleEngine` CMake project.
+`LittleEngine` uses some [external libraries](External-Dependencies), which are all bundled together as a standalone CMake project in `Source/ThirdParty/CMakeLists.txt`, which builds all its outputs to where `LittleEngine` (`Source/CMakeLists.txt`) will expect them to be. Thus, for first-time builds, the workflow is to first set up and build `ThirdParty`, and then build `LittleEngine`. Subsequent builds only warrant a regeneration of the `LittleEngine` CMake project. 
+
+`ThirdParty` is not integrated as a subproject of `LittleEngine` for these main reasons:
+1. Build configurations: `ThirdParty` libraries use standard `Debug` and `Release` (or `RelWithDebInfo`) configurations, whereas `LittleEngine` uses multiple configurations with `Release` libs. Having separate projects allows reuse of existing (built) libs across all of them.
+1. Build once and forget: decoupling the two projects eliminates redundant rebuilds of `ThirdParty`.
+1. Faster and modular CI: `ThirdParty` outputs can be cached to speed-up subsequent containerised builds / need only be built once for local CI builds.
 
 >*`LittleEngine` is (currently) not set up for cross-compilation (eg, iOS / Android); it only supports being built for the target it is being developed on, ie, x64/ARMv8 machines (PCs).*
 
@@ -8,7 +13,7 @@
 1. x64 / ARMv8 multi-threaded target
 1. [CMake](https://cmake.org/download/) for the target, preferably using [Ninja](https://ninja-build.org/) and [LLVM](https://llvm.org/)
 1. [SFML 2.5.1](https://www.sfml-dev.org/download/sfml/2.5.1/) source / internet access (CMake will download it)
-1. (Optional) [Python 3](https://www.python.org/downloads/) (all tools scripts are in Python)
+1. (Optional) Bash (native/MinGW/WSL), [Python 3](https://www.python.org/downloads/) (all tools scripts are in Bash/Python)
 1. (Optional) Ninja, Clang, and lld are recommended, as `LittleEngine` is developed and built on such a toolset
 
 >*Note: Due to GitHub's limitations with (free) LFS, Runtime Assets have been moved to DropBox since 0.4.4.0.*
