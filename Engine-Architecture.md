@@ -9,6 +9,20 @@ The Engine offers multiple build configurations for debugging / authoring conten
 
 `SFMLAPI` provides wrapper classes for and implementations of SFML libraries, a `Primitive` drawable abstract class with a hierarchy, and all supported `Assets` - `Texture, Sound, Font, Text`. `Music` is streamed directly from the filesystem, thus has no `Asset` derived class for it.
 
+### Coordinate Spaces
+`LittleEngine` uses multiple Cartesian spaces, all of which have their origins in the centre, and +X right / +Y up:
+
+* **Viewport**: size matches the window/context, in pixels
+* **World**: height matches `GameConfig::WorldHeight()` on start, width is adjusted to match viewport aspect ratio; this can be changed at game time via the World Camera
+* **UI**: size matches `GameConfig::UISpace()` exactly, and remains unchanged throughout a session; if aspect ratio doesn't match `Viewport`'s, the gutters remain black (letterbox)
+1. **Overlay**: size matches at least one UI space dimension, the other derived from viewport aspect ratio (full-screen and unchanging with world space, useful for FX)
+
+All spaces and projection APIs are consolidated in `Engine/GFX`. Note that normalised positions are in the range `[-1, 1]`, with `(0, 0)` being the centre.
+
+`PrimitiveFactory` maintains a fixed number of layers in which it populates new `Primitive`s (`Primitive::m_layer` is constant). The renderer draws each layer sequentially; `LayerID::UI` and greater are drawn in UI space, while most other layers are drawn in World space. `Background`, `UnderlayFX` and `OverlayFX` are drawn in Overlay space. When `DEBUGGING`, `LayerID::TopWorld` is drawn in world space.
+
+>*Note: If granular space control per-Primitive is desired over such a hard `LayerID` boundary, do let me know! I'll refactor the renderer.*
+
 ### Rendering Pipeline
 The core rendering model is for each `Primitive` type to maintain two copies of any state modifiable by gameplay. A particular state variable may itself be a pair, storing two copies of a datatype, for the render loop to interpolate between. The game state is copied into the render state at the end of a game frame via `SwapState()`, and - if an interpolation state - reconciled at the start of the next, via `ReconcileGameState()`. Each `Primitive` issues one draw call; `Quads` can thus be used for batching sprites, like in `ParticleSystem` and `Tilemap`.
 
