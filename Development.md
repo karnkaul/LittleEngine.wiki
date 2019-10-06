@@ -11,6 +11,7 @@
 
 ### Requirements:
 1. x64 / ARMv8 multi-threaded target
+1. Git submodules (CMake scripts expose an option to turn off auto-updation, at which point it is the developer's responsibility to keep all submodules synchronised)
 1. [CMake](https://cmake.org/download/) for the target, preferably using [Ninja](https://ninja-build.org/) and [LLVM](https://llvm.org/)
 1. [SFML 2.5.1](https://www.sfml-dev.org/download/sfml/2.5.1/) source / internet access (CMake will download it)
 1. (Optional) Bash (native/MinGW/WSL), [Python 3](https://www.python.org/downloads/) (all tools scripts are in Bash/Python)

@@ -55,11 +55,12 @@ A short description of each sub-project / target of `LittleEngine`:
 **Project**         | **Description**
 --------------------|----------------
 **ThirdParty**      | All dependencies that are built from source, like PhysicsFS and SFML.
-**Core**            | Core structures and utilities used by all projects.
+**Core**            | Core structures and utilities used by all projects. (`Core` contains a few submodules.)
 **Engine**          | All Engine code: Context, Audio, Input, Physics, Renderer, Repository, etc.
 **Game**            | All game-specific code, including Model, Framework, and Gameplay.
 **App**             | OS-specific application resources and `main()`.
 
+>*Note: A few features in `Core` are fully isolated and are available as standalone repositories for use with other projects: they are integrated into `LittleEngine` as Git submodules; without them the project cannot be built.*
 
 ### Build Configurations
 
