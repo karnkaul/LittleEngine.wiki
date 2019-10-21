@@ -18,7 +18,7 @@
     1. Run CMake on `Source/CMakeLists.txt` and generate Ninja/Make/CodeBlocks projects using `Debug`, `Develop` (default), and `Release` configurations. (Edit `CMAKE_BUILD_TYPE` to change defaults.)
     1. Build the generated project(s).
     1. Debugging:
-        1. If using an IDE like Code::Blocks, set `LEApp` as the startup project / debugging target in the project configuration.
+        1. If using an IDE like Code::Blocks, set `App` as the startup project / debugging target in the project configuration.
         1. Use / set `Runtime` as the working directory.
     1. Installing:
         1. If using CMake 3.15+, call `cmake --install [IDE_Directory]`; else call `[build_system] install -C [IDE_Directory]`. This will update `RPATH`s for executables and copy them + dependencies into `Runtime`. These executables will be portable.

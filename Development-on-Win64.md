@@ -18,10 +18,10 @@ LittleEngine offers a few approaches to set up a toolchain on Win64.
     1. By this point `_Build/ThirdParty/` should be populated with all libraries and their dependencies (including `ext-libs/libs-msvc-universal`) required by `LittleEngine`.
 1. Set up `LittleEngine`:
     1. Run CMake on `Source/CMakeLists.txt` and generate a Visual Studio Solution (eg, at `Project_VS`). To use Clang (plugin required), enter "LLVM" as the Platform Toolset during configuration.
-    1. Open the solution and build `ALL_BUILD` / `LEApp`.
+    1. Open the solution and build `ALL_BUILD`.
     1. Debugging:
-        1. Set `LEApp` as the startup project / debugging target. 
-        1. Set `Runtime` as the working directory for debugging `LEApp`.
+        1. Set `App` as the startup project / debugging target. 
+        1. Set `Runtime` as the working directory for debugging `App`.
     1. Installing:
         1. Build the `install` target. This will update `RPATH`s for executables and copy them + dependencies into `Runtime`. These executables will be portable.
 

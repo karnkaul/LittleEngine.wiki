@@ -25,7 +25,7 @@ The Engine needs `AssetManifest` serialised `GData` objects to locate relevant b
 1. Add at least one world via `CreateWorld<T>` / `CreateWorlds<T>` in `GameInit::CreateWorlds()`.
 1. Add any shaders to load via `LEShaders::LoadShader<T>` in `GameInit::LoadShaders()`.
 
->*Note: Make sure the working directory for the application project (`LEApp`) is set to `Runtime`, when debugging/running from the IDE.*
+>*Note: Make sure the working directory for the application project (`App`) is set to `Runtime`, when debugging/running from the IDE.*
 
 An active `World` will always have an instance of `GameManager` available through `g_pGameManager`, which is capable of spawning new `Entity`s and its subclasses, as well as new `AComponent` subclasses, attached to existing `Entity`s. All the base gameplay classes have a `Super` typedef. The Engine will call `World::Tick(Time dt)` at a fixed time slice, set in `GameConfig`. `World` will then call `Entity::Tick()` and `AComponent::Tick()` on all active objects. Derived `World`s can execute code on either side of their call to `World::Tick()` / `Super::Tick()` in their `PreTick()` / `PostTick()` overrides.
 
