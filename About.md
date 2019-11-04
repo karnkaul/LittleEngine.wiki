@@ -18,14 +18,19 @@ When `FILESYSTEM_ASSETS` are enabled, the Engine can and will prefer to load ass
 The Engine needs `AssetManifest` serialised `GData` objects to locate relevant bytes within the cooked archive, and expects them to be in the root directory of the archive, named `*.amf`. Assets in `Manifest.amf` will be loaded before anything else, and will remain in memory throughout the session. Each `World` also checks for the presence of an asset manifest of its namesake, and if found, loads/unloads those assets before/after activation/deactivation. `Runtime/Utils/asset_cooker.py` can be used to automate populating and generating `GameAssets.cooked` via all the assets listed in all the manifests. The expected workflow is to ensure all assets referenced by the game are in the global/world manifests (not both!), and then to simply run the tool, which will backup the cooked archive if it already exists before creating a new one.
 >*Expect warning logs and potential hitches on calling `Load<T>` for assets not in `LERepository`'s memory (ie, not in global /  current `World`'s manifests).*
 
-### Adding custom code
+### Using LittleEngine
 
-1. Add gameplay code files to `Game/Gameplay/`, including at least one `World` derived class ("world 0").
-1. Add new world class definition headers to `Game/Gameplay/Worlds.h`.
-1. Add at least one world via `CreateWorld<T>` / `CreateWorlds<T>` in `GameInit::CreateWorlds()`.
-1. Add any shaders to load via `LEShaders::LoadShader<T>` in `GameInit::LoadShaders()`.
+1. Create a new directory with a `CMakeLists.txt` and an executable target.
+1. Enter the root directory and add `LittleEngine` as a git submodule using `git submodule add https://github.com/karnkaul/LittleEngine`.
+1. Add the project to the top-level `CMakeLists.txt` by using `add_subdirectory(LittleEngine)`.
+1. Use `Test/CMakeLists.txt` as a template to build an executable linked to `LittleEngine` with the correct `RPATH` etc.
+1. In `main()` (or a function called through it):
+    1. Call `OS::Env()->SetVars(argc, argv)` to initialise the environment.
+    1. Modify default globals in `GameLoop` if required.
+    1. If `GameLoop::Init()` returns `true`, return `GameLoop::Run()` to the OS.
+1. Add at least one world via `WorldStateMachine::CreateWorld<T>` / `WorldStateMachine::CreateWorlds<T...>`.
 
->*Note: Make sure the working directory for the application project (`App`) is set to `Runtime`, when debugging/running from the IDE.*
+>*Note: Make sure the working directory for the application project (`LEApp`) is set to `Runtime`, when debugging/running from the IDE.*
 
 An active `World` will always have an instance of `GameManager` available through `g_pGameManager`, which is capable of spawning new `Entity`s and its subclasses, as well as new `AComponent` subclasses, attached to existing `Entity`s. All the base gameplay classes have a `Super` typedef. The Engine will call `World::Tick(Time dt)` at a fixed time slice, set in `GameConfig`. `World` will then call `Entity::Tick()` and `AComponent::Tick()` on all active objects. Derived `World`s can execute code on either side of their call to `World::Tick()` / `Super::Tick()` in their `PreTick()` / `PostTick()` overrides.
 

@@ -1,11 +1,6 @@
 ## Building LittleEngine
 
-`LittleEngine` uses some [external libraries](External-Dependencies), which are all bundled together as a standalone CMake project in `Source/ThirdParty/CMakeLists.txt`, which builds all its outputs to where `LittleEngine` (`Source/CMakeLists.txt`) will expect them to be. Thus, for first-time builds, the workflow is to first set up and build `ThirdParty`, and then build `LittleEngine`. Subsequent builds only warrant a regeneration of the `LittleEngine` CMake project. 
-
-`ThirdParty` is not integrated as a subproject of `LittleEngine` for these main reasons:
-1. Build configurations: `ThirdParty` libraries use standard `Debug` and `Release` (or `RelWithDebInfo`) configurations, whereas `LittleEngine` uses multiple configurations with `Release` libs. Having separate projects allows reuse of existing (built) libs across all of them.
-1. Build once and forget: decoupling the two projects eliminates redundant rebuilds of `ThirdParty`.
-1. Faster and modular CI: `ThirdParty` outputs can be cached to speed-up subsequent containerised builds / need only be built once for local CI builds.
+`LittleEngine` uses some [external libraries](External-Dependencies), which are all set up via `ThirdParty/CMakeLists.txt`, which builds/copies all its outputs to where `LittleEngine` expects them to be.  There are various nested git submodules that connect to related but independent repositories; CMake scripts expose an option: `UPDATE_SUBMODULES` (on by default) which updates all submodules during configuration.
 
 >*`LittleEngine` is (currently) not set up for cross-compilation (eg, iOS / Android); it only supports being built for the target it is being developed on, ie, x64/ARMv8 machines (PCs).*
 
@@ -19,22 +14,13 @@
 
 >*Note: Due to GitHub's limitations with (free) LFS, Runtime Assets have been moved to DropBox since 0.4.4.0.*
 
-### First Build
-1. Build `ThirdParty`
-    1. CMake: generate a project using `Source/ThirdParty/CMakeLists.txt`
-    1. Build `Debug` and `Release`/`RelWithDebInfo`
-1. Build `LittleEngine`
-    1. CMake: generate a project using `Source/CMakeLists.txt`
-    1. Build / install (copies executable and libraries to `Runtime`)
-1. Run `LittleEngine`
-    1. Set working directory to `Runtime`
-    1. Download [Runtime Assets](https://www.dropbox.com/sh/ygwprt87nr4sigm/AABKD-84WKMNXtyM4LNcnH3ca?dl=0), extract and merge `GameAssets` and `GameMusic` into `Runtime`. (Asset manifests are version controlled and can differ per branch; they are not included in this archive.)
-    1. Debug/run the built/installed executable
+### Building
+1. Build `LittleEngine` / [`LEDemo`](https://github.com/karnkaul/LEDemo) /custom executable target:
+    1. Run CMake on the top-level `CMakeLists.txt` and generate the desired project(s).
+    1. Build the generated project(s).
+1. Debugging:
+   1. Set `Test` / `LEDemo`/ custom executable as the debugging target.
 
-### Subsequent Builds
-1. If changed, extract and merge [Runtime Assets](https://www.dropbox.com/sh/ygwprt87nr4sigm/AABKD-84WKMNXtyM4LNcnH3ca?dl=0) into `Runtime`
-1. CMake: update/regenerate the project(s) built using `Source/CMakeLists.txt`
-1. Build / install (copies executable and libraries to `Runtime`)
 
 ### Platform Instructions
 1. [Windows (x64)](Development-on-Win64)
